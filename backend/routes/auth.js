@@ -4,6 +4,7 @@ import { User } from '../models.js';
 import { auth, sign, isStr, bad } from '../lib/auth.js';
 
 const r = Router();
+export const DEMO_EMAIL = 'riya@example.com';
 const DUMMY_HASH = bcrypt.hashSync('not-a-real-password', 10);
 const EMAIL = /^[^\s@]{1,64}@[^\s@]{1,100}\.[a-z]{2,}$/i;
 const pub = (u) => ({ _id: u._id, name: u.name, email: u.email, phone: u.phone, role: u.role, createdAt: u.createdAt });
@@ -52,6 +53,8 @@ r.put('/password', auth, async (req, res) => {
   if (!isStr(current) || !isStr(next)) return bad(res, 'Both passwords are required');
   if (next.trim().length < 8 || next.length > 72) return bad(res, 'New password should be 8 to 72 characters, not just spaces');
   if (current.length > 72) return bad(res, 'Current password is wrong');
+  // the shared demo account's password is printed on the login page, so nobody may change it
+  if (req.user.email === DEMO_EMAIL) return bad(res, 'The demo account password cannot be changed. Sign up to try this', 403);
   const user = await User.findById(req.user._id).select('+password +tokenVersion');
   if (!(await bcrypt.compare(current, user.password))) return bad(res, 'Current password is wrong');
   user.password = await bcrypt.hash(next, 10);

@@ -86,29 +86,14 @@ const code = () => {
   return c;
 };
 
-export async function seedDemo() {
-  if (await Movie.exists({})) return;
-  console.log('Loading demo data…');
-  seed = 20261201;
-  const screens = await Screen.insertMany(SCREENS);
-  const movies = await Movie.insertMany(MOVIES.map((m) => ({ ...m, releaseDate: new Date(`${m.releaseDate}T00:00:00+05:30`) })));
-  // popularity drives how full the shows get
-  const pop = new Map(movies.map((m, i) => [m._id.toString(), [0.82, 0.74, 0.7, 0.86, 0.6, 0.78, 0.9, 0.72, 0.55, 0.58, 0.62, 0.76, 0.68, 0.5, 0.66][i]]));
+const POP = [0.82, 0.74, 0.7, 0.86, 0.6, 0.78, 0.9, 0.72, 0.55, 0.58, 0.62, 0.76, 0.68, 0.5, 0.66];
+const popularity = (movies) => new Map(movies.map((m) => [m._id.toString(), POP[MOVIES.findIndex((x) => x.title === m.title)] ?? 0.6]));
 
-  const hash = await bcrypt.hash('demo12345', 10);
-  const users = await User.insertMany(
-    FIRST.map((f, i) => ({
-      name: `${f} ${LAST[i % LAST.length]}`,
-      email: i === 0 ? 'riya@example.com' : `${f.toLowerCase()}.${LAST[i % LAST.length].toLowerCase()}@example.com`,
-      phone: `98${String(20000000 + i * 7919).slice(0, 8)}`,
-      password: hash,
-      createdAt: istDate(-between(20, 120), 10, 0),
-    })).map((u, i) => (i === 0 ? { ...u, name: 'Riya Sharma' } : u))
-  );
-
-  // Schedule: each screen runs back to back from late morning, with turnover time between shows
+// Schedule for days [from, to] relative to today: each screen runs back to back from late
+// morning, with turnover time between shows
+function planShows(screens, movies, from, to) {
   const shows = [];
-  for (let d = -30; d <= 7; d++) {
+  for (let d = from; d <= to; d++) {
     screens.forEach((sc, si) => {
       let t = istDate(d, 9 + si, si * 15 + 30).getTime();
       const dayEnd = istDate(d, 23, 15).getTime();
@@ -134,9 +119,11 @@ export async function seedDemo() {
       }
     });
   }
-  const saved = await Showtime.insertMany(shows.map(({ _hour, _weekend, _day, ...s }) => s));
+  return shows;
+}
 
-  // Reservations: realistic fill, groups sitting together, back and middle rows first
+// Bookings for saved shows: realistic fill, groups sitting together, back and middle rows first
+function fillShows(saved, shows, screens, users, pop) {
   const now = Date.now();
   const resvs = [];
   const holds = [];
@@ -188,6 +175,60 @@ export async function seedDemo() {
       target -= size;
     }
   });
+  return { resvs, holds };
+}
+
+/*
+  Keeps a live demo alive: the seed schedules a week ahead once, so this adds the missing days
+  (up to a week from today) with some bookings, every time the server starts and every 6 hours.
+  Only the demo screens are touched; shows an admin added by hand are left alone.
+*/
+export async function topUpSchedule() {
+  const screens = await Screen.find({ name: { $in: SCREENS.map((x) => x.name) } }).lean();
+  if (screens.length !== SCREENS.length) return;
+  screens.sort((a, b) => SCREENS.findIndex((x) => x.name === a.name) - SCREENS.findIndex((x) => x.name === b.name));
+  const last = await Showtime.findOne({ screen: { $in: screens.map((x) => x._id) } }).sort({ startsAt: -1 }).lean();
+  const today = new Date(`${new Date(Date.now() + 5.5 * 3_600_000).toISOString().slice(0, 10)}T00:00:00+05:30`);
+  const from = last ? Math.max(0, Math.floor((last.startsAt.getTime() + 5.5 * 3_600_000) / 86_400_000) - Math.floor((today.getTime() + 5.5 * 3_600_000) / 86_400_000) + 1) : 0;
+  if (from > 7) return;
+  const movies = await Movie.find({ active: true, title: { $in: MOVIES.map((m) => m.title) } });
+  const users = await User.find({ email: /@example\.com$/ }).sort({ createdAt: 1 }).lean();
+  if (!movies.length || users.length < 2) return;
+  seed = Date.now() % 4294967296;
+  // the demo moviegoer stays first, so random bookings never land on her
+  users.sort((a, b) => (a.email === 'riya@example.com' ? -1 : b.email === 'riya@example.com' ? 1 : 0));
+  const shows = planShows(screens, movies, from, 7);
+  const saved = await Showtime.insertMany(shows.map(({ _hour, _weekend, _day, ...x }) => x));
+  const { resvs, holds } = fillShows(saved, shows, screens, users, popularity(movies));
+  await Reservation.insertMany(resvs, { timestamps: false });
+  await SeatHold.insertMany(holds);
+  console.log(`Schedule topped up: ${saved.length} shows for days +${from}..+7`);
+}
+
+export async function seedDemo() {
+  if (await Movie.exists({})) return;
+  console.log('Loading demo data…');
+  seed = 20261201;
+  const screens = await Screen.insertMany(SCREENS);
+  const movies = await Movie.insertMany(MOVIES.map((m) => ({ ...m, releaseDate: new Date(`${m.releaseDate}T00:00:00+05:30`) })));
+  // popularity drives how full the shows get
+  const pop = popularity(movies);
+
+  const hash = await bcrypt.hash('demo12345', 10);
+  const users = await User.insertMany(
+    FIRST.map((f, i) => ({
+      name: `${f} ${LAST[i % LAST.length]}`,
+      email: i === 0 ? 'riya@example.com' : `${f.toLowerCase()}.${LAST[i % LAST.length].toLowerCase()}@example.com`,
+      phone: `98${String(20000000 + i * 7919).slice(0, 8)}`,
+      password: hash,
+      createdAt: istDate(-between(20, 120), 10, 0),
+    })).map((u, i) => (i === 0 ? { ...u, name: 'Riya Sharma' } : u))
+  );
+
+  const shows = planShows(screens, movies, -30, 7);
+  const saved = await Showtime.insertMany(shows.map(({ _hour, _weekend, _day, ...s }) => s));
+  const now = Date.now();
+  const { resvs, holds } = fillShows(saved, shows, screens, users, pop);
   // Riya gets two upcoming and three past bookings so the demo account has something to show
   const riya = users[0];
   const soon = saved.filter((s, i) => shows[i]._day >= 1 && shows[i]._day <= 3).slice(0, 40);

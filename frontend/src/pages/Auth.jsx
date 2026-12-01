@@ -66,10 +66,13 @@ export function Login() {
           <span>Riya, a moviegoer</span>
           <span className="mono muted">riya@example.com</span>
         </button>
-        <button type="button" onClick={() => setForm({ email: 'admin@matinee.in', password: 'admin12345' })}>
-          <span>Box office admin</span>
-          <span className="mono muted">admin@matinee.in</span>
-        </button>
+        {/* the admin password is only the default on a local copy; a live site sets its own */}
+        {import.meta.env.DEV && (
+          <button type="button" onClick={() => setForm({ email: 'admin@matinee.in', password: 'admin12345' })}>
+            <span>Box office admin</span>
+            <span className="mono muted">admin@matinee.in</span>
+          </button>
+        )}
       </div>
     </Shell>
   );

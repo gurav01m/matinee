@@ -57,6 +57,12 @@ export default async function auth({ call, newUser, login, adminToken }, t) {
   r = await call('GET', '/auth/me', { token: fresh });
   t.check('a token from the new password works', r.status === 200, r.status);
 
+  t.group('The shared demo account');
+  const riya = await login('riya@example.com', 'demo12345');
+  r = await call('PUT', '/auth/password', { token: riya, body: { current: 'demo12345', next: 'taken-over-1' } });
+  t.check("nobody can change the public demo account's password", r.status === 403, r.status);
+  t.check('the demo account still logs in with the published password', !!(await login('riya@example.com', 'demo12345')));
+
   t.group('Passwords');
   const bad = ['', 'short', '1234567', ' '.repeat(7), 'x'.repeat(73)];
   for (const p of bad) {

@@ -50,7 +50,7 @@ Film details are real; synopses are our own short summaries. Posters are linked 
 ## Tests
 
 ```bash
-npm test                                  # 10 tracks, 377 checks
+npm test                                  # 10 tracks, 379 checks
 npm --prefix backend run test:security    # only the 9 attack tracks
 ```
 
@@ -72,6 +72,14 @@ npm run build && NODE_ENV=production npm start
 ```
 
 Express serves the built site and the API from one origin. Settings are in `backend/.env.example`.
+
+### Deploy on Render
+
+1. Create a free MongoDB Atlas cluster, allow access from anywhere (`0.0.0.0/0`) and copy its connection string
+2. On Render, choose New, then Blueprint, and pick this repository. `render.yaml` sets everything up
+3. Fill in `MONGO_URI` (the Atlas string, with `/matinee` before the `?`) and a strong `ADMIN_PASSWORD`
+
+The first start loads the demo data, and the server keeps a week of shows scheduled ahead from then on. The demo moviegoer's password cannot be changed, since it is printed on the login page.
 
 ## Structure
 

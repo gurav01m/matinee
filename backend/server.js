@@ -10,7 +10,7 @@ import authRoutes from './routes/auth.js';
 import publicRoutes from './routes/public.js';
 import reservationRoutes from './routes/reservations.js';
 import adminRoutes from './routes/admin.js';
-import { ensureAdmin, seedDemo } from './seed.js';
+import { ensureAdmin, seedDemo, topUpSchedule } from './seed.js';
 import { connect } from './lib/db.js';
 
 // Production limits. Tests pass relaxed ones, except the rate-limit track which uses these.
@@ -122,7 +122,13 @@ async function start() {
   await ensureAdmin();
   const port = process.env.PORT || 5080;
   createApp().listen(port, () => console.log(`API running on http://localhost:${port}`));
-  if (process.env.SEED_DEMO === '1') await seedDemo();
+  if (process.env.SEED_DEMO === '1') {
+    await seedDemo();
+    // keep a week of demo shows ahead, however long the demo stays up
+    const topUp = () => topUpSchedule().catch((err) => console.error('Schedule top-up failed:', err.message));
+    await topUp();
+    setInterval(topUp, 6 * 3_600_000).unref();
+  }
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

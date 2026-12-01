@@ -3,7 +3,7 @@
 Matinee is tested by an automated attack run, split into tracks. Each track makes its own users and data on a throwaway database (`matinee_test`), so tracks can run alone or together.
 
 ```bash
-npm test                                  # all 10 tracks, 377 checks
+npm test                                  # all 10 tracks, 379 checks
 npm --prefix backend run test:security    # only the 9 attack tracks
 TRACK=logic,limits npm --prefix backend test
 ```
@@ -11,7 +11,7 @@ TRACK=logic,limits npm --prefix backend test
 | Track | Checks | What it attacks |
 | --- | --- | --- |
 | functional | 97 | Every feature end to end: sign up, browse by date, book, cancel, films, showtimes, reports, roles |
-| auth | 39 | Forged JWTs (`alg:none`, guessed and default secrets, algorithm switch, swapped payload, expired, object ids), token in query or cookie, sessions after a password change, password rules, bcrypt storage, account enumeration by message and by timing |
+| auth | 41 | Forged JWTs (`alg:none`, guessed and default secrets, algorithm switch, swapped payload, expired, object ids), token in query or cookie, sessions after a password change, the public demo account, password rules, bcrypt storage, account enumeration by message and by timing |
 | access | 38 | All 13 admin routes as a guest and as a moviegoer, member routes without login, reading and cancelling other people's bookings (IDOR), guessing neighbouring ids, self-promotion, role changes and deleted users with old tokens |
 | injection | 57 | 7 NoSQL operator payloads into 8 endpoints, operators nested in objects and arrays, operators and arrays in query strings, prototype pollution (`__proto__`, `constructor`), regex bombs (ReDoS), stored XSS, CSS and script injection through poster links and colours |
 | fuzz | 30 | About 2,000 requests: 47 hostile values (null, NaN, huge strings, control characters, arrays, template and SQL strings) into every field of every write endpoint and every query parameter, plus broken JSON, 5,000-level nesting, 10,000 keys and oversized bodies. Nothing may answer 5xx |
