@@ -50,80 +50,23 @@ const SCREENS = [
   },
 ];
 
-// Every film here is made up for the demo
+// Real films with posters linked from Wikipedia. Synopses are our own short summaries
 const MOVIES = [
-  {
-    title: 'Monsoon Letters', tagline: 'Some letters take forty years to arrive',
-    description: 'A retired postman in Kochi finds a sack of undelivered letters from the 1984 floods and sets out to hand each one over, house by house, to people who have long since moved on.',
-    genres: ['Drama', 'Romance'], durationMin: 138, certificate: 'U', language: 'Malayalam', director: 'Treesa Kuruvilla',
-    cast: ['Benny Chacko', 'Ammu Varkey', 'Jomon Pallath'], palette: { bg: '#1f3a3d', ink: '#f2ead8', accent: '#e9a23b' }, motif: 'wave', rel: -24,
-  },
-  {
-    title: 'The Last Local', tagline: '11:52 from Churchgate. Nobody gets off',
-    description: 'On the final train of the night, a ticket checker notices the same seven passengers have been riding the loop since 1993. A slow-burn thriller set entirely on Mumbai’s Western line.',
-    genres: ['Thriller', 'Mystery'], durationMin: 124, certificate: 'UA', language: 'Hindi', director: 'Vikram Sethi',
-    cast: ['Harsh Lamba', 'Noor Fatehpuri', 'Ketan Dholakia'], palette: { bg: '#141820', ink: '#e8ecf2', accent: '#f2c14e' }, motif: 'bars', rel: -10,
-  },
-  {
-    title: 'Kite Season', tagline: 'Fourteen boys. One roof. Makar Sankranti',
-    description: 'In the old city of Ahmedabad, a rooftop kite war between two rival pols turns into a summer of first loves, broken manja and a grandmother who refuses to lose.',
-    genres: ['Comedy', 'Family'], durationMin: 116, certificate: 'U', language: 'Gujarati', director: 'Nehal Shah',
-    cast: ['Jigar Vyas', 'Hetal Trivedi', 'Ba Kokila Parmar'], palette: { bg: '#f1e4c8', ink: '#2a1d14', accent: '#d2462f' }, motif: 'sun', rel: -3,
-  },
-  {
-    title: 'Orbit 9', tagline: 'Signal lost at 400 km',
-    description: 'Two engineers at ISRO’s tracking station in Bengaluru have nine minutes to talk a stranded crew through a manual re-entry, using nothing but voice and an ageing radio dish.',
-    genres: ['Sci-fi', 'Thriller'], durationMin: 142, certificate: 'UA', language: 'English', director: 'Meenakshi Raghavan',
-    cast: ['Tara Iyengar', 'Dev Anand Rao', 'Suresh Chakki'], palette: { bg: '#0b0e1a', ink: '#dfe6ff', accent: '#7fb2ff' }, motif: 'rings', rel: -1,
-  },
-  {
-    title: 'Dabba', tagline: 'Two hundred lunches. One wrong address',
-    description: 'After twenty-two years without a single late lunch, a Dadar dabbawala is told to train his replacement: a delivery app’s operations manager who has never carried anything heavier than a phone.',
-    genres: ['Drama', 'Comedy'], durationMin: 108, certificate: 'U', language: 'Hindi', director: 'Sameer Kulkarni',
-    cast: ['Vasant Mhatre', 'Rhea Dsouza', 'Prabhakar Shinde'], palette: { bg: '#e9dcc6', ink: '#25201a', accent: '#2f6f5e' }, motif: 'grid', rel: -38,
-  },
-  {
-    title: 'Neelakurinji', tagline: 'Blooms once in twelve years',
-    description: 'A botanist returns to the Munnar hills for the flower that bloomed the year her father vanished. A quiet mystery about memory, tea estates and the stories families tell.',
-    genres: ['Mystery', 'Drama'], durationMin: 131, certificate: 'UA', language: 'Tamil', director: 'Lakshmi Ramaswamy',
-    cast: ['Kavitha Selvan', 'Arul Prakasam', 'Janaki Murthy'], palette: { bg: '#2b2340', ink: '#efe7fa', accent: '#b99cf0' }, motif: 'dots', rel: -17,
-  },
-  {
-    title: 'Ghost Lights of Banni', tagline: 'Do not follow the lights',
-    description: 'A team of wildlife filmmakers camping in Kutch’s Banni grasslands start seeing the chir batti, the ghost lights locals warn about. Then their guide stops coming back.',
-    genres: ['Horror', 'Thriller'], durationMin: 112, certificate: 'A', language: 'Hindi', director: 'Ronak Bhatt',
-    cast: ['Ira Sodha', 'Mohit Jadeja', 'Lakhubhai Rabari'], palette: { bg: '#0e1210', ink: '#d6e6d0', accent: '#a8f07a' }, motif: 'moon', rel: -6,
-  },
-  {
-    title: 'Projectionist', tagline: 'The last single screen in Lucknow',
-    description: 'A documentary that spends one final year inside a 1950s single-screen cinema, with the projectionist who has threaded every reel since he was fourteen.',
-    genres: ['Documentary'], durationMin: 94, certificate: 'U', language: 'Hindi', director: 'Farah Siddiqui',
-    cast: ['Abdul Rasheed'], palette: { bg: '#1c1a18', ink: '#efe9de', accent: '#f0b44c' }, motif: 'beam', rel: -45,
-  },
-  {
-    title: 'Gappu and the Comet', tagline: 'The whole village looks up',
-    description: 'When a comet lands in the mango orchard, a seven-year-old and his grandfather’s scooter are the only things standing between the village and a very confused alien.',
-    genres: ['Animation', 'Family'], durationMin: 96, certificate: 'U', language: 'Hindi', director: 'Ashok Pandit Rao',
-    cast: ['Voice: Mini Sabharwal', 'Voice: Gopal Tiwari'], palette: { bg: '#ffd8a8', ink: '#2b1b0e', accent: '#e4572e' }, motif: 'sun', rel: -14,
-  },
-  {
-    title: 'Raag Malhar', tagline: 'Sing it and the rain will come',
-    description: 'A Hindustani music student from Gwalior enters a Mumbai reality show to pay off her family’s debt, and has to decide how much of her gharana she is willing to sell.',
-    genres: ['Musical', 'Drama'], durationMin: 149, certificate: 'U', language: 'Hindi', director: 'Rudrani Joshi',
-    cast: ['Sarika Pandit', 'Om Prakash Gwaliori', 'Leela Deshmukh'], palette: { bg: '#3a1418', ink: '#f7e3d4', accent: '#f0a45b' }, motif: 'wave', rel: 0,
-  },
-  {
-    title: 'Highway 44', tagline: 'Srinagar to Kanyakumari in one truck',
-    description: 'A trucker with a tired heart and his estranged daughter drive the length of the country to deliver a single crate, arguing in four languages along the way.',
-    genres: ['Action', 'Drama'], durationMin: 155, certificate: 'UA', language: 'Hindi', director: 'Gurpreet Sandhu',
-    cast: ['Balwant Grewal', 'Simran Kalra', 'Mani Thevar'], palette: { bg: '#2a1f14', ink: '#f4e7d3', accent: '#e07b39' }, motif: 'bars', rel: -8,
-  },
-  {
-    title: 'Paper Boats', tagline: 'A short summer in Shillong',
-    description: 'Three cousins, one inherited bakery and a rainy season that refuses to end. A warm, small film about the summer everyone grew up a little.',
-    genres: ['Comedy', 'Romance'], durationMin: 104, certificate: 'U', language: 'English', director: 'Dominic Sangma',
-    cast: ['Ibakordor Lyngdoh', 'Sophie Marak', 'Kyrshan Nongrum'], palette: { bg: '#dbe7e4', ink: '#1b2a2a', accent: '#2b7a78' }, motif: 'dots', rel: 4,
-  },
+  {"title": "Jawan", "tagline": "A man with a debt to settle takes on a broken system", "description": "A jailer leads a team of women on a string of daring hijacks to force the government to answer for the people it failed, and is pulled into a past he does not remember.", "genres": ["Action", "Thriller"], "durationMin": 169, "certificate": "UA", "language": "Hindi", "director": "Atlee", "cast": ["Shah Rukh Khan", "Nayanthara", "Vijay Sethupathi", "Deepika Padukone"], "releaseDate": "2023-09-07", "posterUrl": "https://upload.wikimedia.org/wikipedia/en/3/39/Jawan_film_poster.jpg", "palette": {"bg": "#243e44", "ink": "#efe9de", "accent": "#f0b44c"}, "motif": "beam"},
+  {"title": "Animal", "tagline": "A son who would do anything for his father", "description": "A volatile heir returns home after an attempt on his father's life and sets out to find who ordered it, at a growing cost to everyone around him.", "genres": ["Action", "Drama"], "durationMin": 201, "certificate": "A", "language": "Hindi", "director": "Sandeep Reddy Vanga", "cast": ["Ranbir Kapoor", "Anil Kapoor", "Bobby Deol", "Rashmika Mandanna"], "releaseDate": "2023-12-01", "posterUrl": "https://upload.wikimedia.org/wikipedia/en/9/90/Animal_%282023_film%29_poster.jpg", "palette": {"bg": "#69665b", "ink": "#efe9de", "accent": "#f0b44c"}, "motif": "beam"},
+  {"title": "12th Fail", "tagline": "Restart, one more time", "description": "Based on a true story: a boy from a Chambal village who failed his school exams sets out for Delhi to crack the UPSC civil services exam, with no money and nothing to fall back on.", "genres": ["Drama"], "durationMin": 147, "certificate": "U", "language": "Hindi", "director": "Vidhu Vinod Chopra", "cast": ["Vikrant Massey", "Medha Shankr", "Anshumaan Pushkar"], "releaseDate": "2023-10-27", "posterUrl": "https://upload.wikimedia.org/wikipedia/en/f/f2/12th_Fail_poster.jpeg", "palette": {"bg": "#754521", "ink": "#efe9de", "accent": "#f0b44c"}, "motif": "beam"},
+  {"title": "Stree 2", "tagline": "Chanderi has a new problem", "description": "The friends from Chanderi are back when a headless terror starts taking the town's women, and they need the help of the ghost they once drove away.", "genres": ["Horror", "Comedy"], "durationMin": 147, "certificate": "UA", "language": "Hindi", "director": "Amar Kaushik", "cast": ["Rajkummar Rao", "Shraddha Kapoor", "Pankaj Tripathi", "Abhishek Banerjee"], "releaseDate": "2024-08-15", "posterUrl": "https://upload.wikimedia.org/wikipedia/en/a/a1/Stree_2.jpg", "palette": {"bg": "#5c4253", "ink": "#efe9de", "accent": "#f0b44c"}, "motif": "beam"},
+  {"title": "Laapataa Ladies", "tagline": "Two brides, one veil, a lot of confusion", "description": "On a crowded train in 2001, two newly married brides in identical veils get swapped, and a young husband walks home with the wrong one.", "genres": ["Comedy", "Drama"], "durationMin": 124, "certificate": "UA", "language": "Hindi", "director": "Kiran Rao", "cast": ["Nitanshi Goel", "Pratibha Ranta", "Sparsh Shrivastava", "Ravi Kishan"], "releaseDate": "2024-03-01", "posterUrl": "https://upload.wikimedia.org/wikipedia/en/5/52/Laapataa_Ladies_poster.jpg", "palette": {"bg": "#7c654c", "ink": "#efe9de", "accent": "#f0b44c"}, "motif": "beam"},
+  {"title": "RRR", "tagline": "Fire and water, side by side", "description": "In 1920s India, two revolutionaries on opposite sides of the law become close friends without knowing the other's true mission.", "genres": ["Action", "Drama"], "durationMin": 187, "certificate": "UA", "language": "Telugu", "director": "S. S. Rajamouli", "cast": ["N. T. Rama Rao Jr.", "Ram Charan", "Alia Bhatt", "Ajay Devgn"], "releaseDate": "2022-03-25", "posterUrl": "https://upload.wikimedia.org/wikipedia/en/d/d7/RRR_Poster.jpg", "palette": {"bg": "#463f3a", "ink": "#efe9de", "accent": "#f0b44c"}, "motif": "beam"},
+  {"title": "Pushpa 2: The Rule", "tagline": "The red sandalwood king does not bow", "description": "Pushpa Raj now runs the red sandalwood trade, and his rise puts him head to head with a police officer who has sworn to bring him down.", "genres": ["Action", "Thriller"], "durationMin": 200, "certificate": "UA", "language": "Telugu", "director": "Sukumar", "cast": ["Allu Arjun", "Rashmika Mandanna", "Fahadh Faasil"], "releaseDate": "2024-12-05", "posterUrl": "https://upload.wikimedia.org/wikipedia/en/1/11/Pushpa_2-_The_Rule.jpg", "palette": {"bg": "#899c9e", "ink": "#efe9de", "accent": "#f0b44c"}, "motif": "beam"},
+  {"title": "Kalki 2898 AD", "tagline": "The future of Kashi, six thousand years on", "description": "In a ruined Kashi of the far future, a bounty hunter is drawn into the fight over a pregnant woman whose child could change the world.", "genres": ["Sci-fi", "Action"], "durationMin": 181, "certificate": "UA", "language": "Telugu", "director": "Nag Ashwin", "cast": ["Prabhas", "Amitabh Bachchan", "Deepika Padukone", "Kamal Haasan"], "releaseDate": "2024-06-27", "posterUrl": "https://upload.wikimedia.org/wikipedia/en/4/4c/Kalki_2898_AD.jpg", "palette": {"bg": "#85745c", "ink": "#efe9de", "accent": "#f0b44c"}, "motif": "beam"},
+  {"title": "Baahubali 2: The Conclusion", "tagline": "The answer to why Kattappa did it", "description": "The second half of the Mahishmati saga, telling how Amarendra Baahubali lost the throne and how his son came back to claim it.", "genres": ["Action", "Drama"], "durationMin": 167, "certificate": "UA", "language": "Telugu", "director": "S. S. Rajamouli", "cast": ["Prabhas", "Rana Daggubati", "Anushka Shetty", "Ramya Krishnan"], "releaseDate": "2017-04-28", "posterUrl": "https://upload.wikimedia.org/wikipedia/en/9/93/Baahubali_2_The_Conclusion_poster.jpg", "palette": {"bg": "#5a4d3c", "ink": "#efe9de", "accent": "#f0b44c"}, "motif": "beam"},
+  {"title": "Kantara", "tagline": "A legend of the forest", "description": "In a coastal Karnataka village, a defiant Kambala racer clashes with a forest officer while an old promise between a king and the local deity comes due.", "genres": ["Thriller", "Drama"], "durationMin": 148, "certificate": "UA", "language": "Kannada", "director": "Rishab Shetty", "cast": ["Rishab Shetty", "Sapthami Gowda", "Kishore"], "releaseDate": "2022-09-30", "posterUrl": "https://upload.wikimedia.org/wikipedia/en/8/84/Kantara_poster.jpeg", "palette": {"bg": "#6e2c1a", "ink": "#efe9de", "accent": "#f0b44c"}, "motif": "beam"},
+  {"title": "Manjummel Boys", "tagline": "Based on a true story from Guna Caves", "description": "A group of friends from Kochi on a trip to Kodaikanal face the unthinkable when one of them falls into a deep pit in the Guna Caves.", "genres": ["Thriller", "Drama"], "durationMin": 135, "certificate": "UA", "language": "Malayalam", "director": "Chidambaram", "cast": ["Soubin Shahir", "Sreenath Bhasi", "Balu Varghese"], "releaseDate": "2024-02-22", "posterUrl": "https://upload.wikimedia.org/wikipedia/en/9/99/Manjummel_Boys_poster.jpg", "palette": {"bg": "#81876f", "ink": "#efe9de", "accent": "#f0b44c"}, "motif": "beam"},
+  {"title": "Jailer", "tagline": "A retired jailer, one last time", "description": "A quiet retired jailer living with his family goes after an idol-smuggling gang when his police officer son goes missing.", "genres": ["Action", "Comedy"], "durationMin": 168, "certificate": "UA", "language": "Tamil", "director": "Nelson Dilipkumar", "cast": ["Rajinikanth", "Ramya Krishnan", "Vinayakan", "Mohanlal"], "releaseDate": "2023-08-10", "posterUrl": "https://upload.wikimedia.org/wikipedia/en/c/cb/Jailer_2023_Tamil_film_poster.jpg", "palette": {"bg": "#5e656b", "ink": "#efe9de", "accent": "#f0b44c"}, "motif": "beam"},
+  {"title": "Oppenheimer", "tagline": "The man who built the bomb", "description": "The story of J. Robert Oppenheimer, the physicist who led the Manhattan Project, and what came after the first atomic test.", "genres": ["Drama", "Thriller"], "durationMin": 180, "certificate": "UA", "language": "English", "director": "Christopher Nolan", "cast": ["Cillian Murphy", "Emily Blunt", "Robert Downey Jr.", "Matt Damon"], "releaseDate": "2023-07-21", "posterUrl": "https://upload.wikimedia.org/wikipedia/en/4/4a/Oppenheimer_%28film%29.jpg", "palette": {"bg": "#63260e", "ink": "#efe9de", "accent": "#f0b44c"}, "motif": "beam"},
+  {"title": "Interstellar", "tagline": "A crew goes through a wormhole to save humanity", "description": "With Earth failing, a former pilot leaves his children to lead a crew through a wormhole in search of a new home for humanity.", "genres": ["Sci-fi", "Drama"], "durationMin": 169, "certificate": "UA", "language": "English", "director": "Christopher Nolan", "cast": ["Matthew McConaughey", "Anne Hathaway", "Jessica Chastain"], "releaseDate": "2014-11-07", "posterUrl": "https://upload.wikimedia.org/wikipedia/en/b/bc/Interstellar_film_poster.jpg", "palette": {"bg": "#919ca2", "ink": "#efe9de", "accent": "#f0b44c"}, "motif": "beam"},
+  {"title": "Dune: Part Two", "tagline": "Paul Atreides joins the Fremen", "description": "Paul Atreides unites with Chani and the Fremen of Arrakis to take revenge on the conspirators who destroyed his family.", "genres": ["Sci-fi", "Action"], "durationMin": 166, "certificate": "UA", "language": "English", "director": "Denis Villeneuve", "cast": ["Timothée Chalamet", "Zendaya", "Rebecca Ferguson", "Austin Butler"], "releaseDate": "2024-03-01", "posterUrl": "https://upload.wikimedia.org/wikipedia/en/5/52/Dune_Part_Two_poster.jpeg", "palette": {"bg": "#ab8d68", "ink": "#efe9de", "accent": "#f0b44c"}, "motif": "beam"},
 ];
 
 const FIRST = ['Aarav', 'Riya', 'Kabir', 'Ananya', 'Vihaan', 'Ishita', 'Arjun', 'Meera', 'Rohan', 'Sneha', 'Aditya', 'Pooja', 'Siddharth', 'Neha', 'Karan', 'Tanvi', 'Yash', 'Aditi', 'Nikhil', 'Kavya', 'Rahul', 'Shreya', 'Varun', 'Divya', 'Harsh', 'Nandini', 'Manav', 'Priya', 'Omkar', 'Sana', 'Dev', 'Ira', 'Aman', 'Zoya', 'Pranav', 'Gauri', 'Kunal', 'Anika', 'Tejas', 'Mehak'];
@@ -148,9 +91,9 @@ export async function seedDemo() {
   console.log('Loading demo data…');
   seed = 20261201;
   const screens = await Screen.insertMany(SCREENS);
-  const movies = await Movie.insertMany(MOVIES.map(({ rel, ...m }) => ({ ...m, releaseDate: istDate(rel, 0, 0) })));
+  const movies = await Movie.insertMany(MOVIES.map((m) => ({ ...m, releaseDate: new Date(`${m.releaseDate}T00:00:00+05:30`) })));
   // popularity drives how full the shows get
-  const pop = new Map(movies.map((m, i) => [m._id.toString(), [0.72, 0.86, 0.62, 0.9, 0.55, 0.6, 0.7, 0.32, 0.58, 0.8, 0.66, 0.5][i]]));
+  const pop = new Map(movies.map((m, i) => [m._id.toString(), [0.82, 0.74, 0.7, 0.86, 0.6, 0.78, 0.9, 0.72, 0.55, 0.58, 0.62, 0.76, 0.68, 0.5, 0.66][i]]));
 
   const hash = await bcrypt.hash('demo12345', 10);
   const users = await User.insertMany(

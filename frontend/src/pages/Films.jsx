@@ -18,7 +18,8 @@ export default function Films() {
   const root = useRef(null);
 
   useEffect(() => {
-    api.get('/genres').then((r) => setGenres(r.data));
+    // only genres that have a film right now
+    Promise.all([api.get('/genres'), api.get('/movies')]).then(([g, m]) => setGenres(g.data.filter((x) => m.data.some((f) => f.genres.includes(x)))));
   }, []);
   useEffect(() => {
     const id = setTimeout(() => {

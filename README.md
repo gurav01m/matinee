@@ -8,8 +8,10 @@ Built with MongoDB, Express, React and Node, with GSAP for motion.
 
 **Moviegoers**
 - Sign up and log in (JWT)
+- 15 real Bollywood, Tollywood, South Indian and Hollywood films with their posters (Jawan, Stree 2, RRR, Pushpa 2, Kalki 2898 AD, Oppenheimer and more)
 - Browse films by genre or title, or see everything playing on a chosen date
-- Seat map per show: standard, premium and recliner rows, aisles, taken seats greyed out and refreshed every 15 seconds
+- Seat picker like a box office: choose how many seats, then one tap picks that many seats together; hover shows the block and the price, switch to another showtime of the same day without going back
+- Recliner, premium and standard sections with their prices, rows curved towards the screen, taken seats refreshed every 15 seconds, a sticky Book bar on phones
 - Book up to 8 seats, get a ticket with a booking code
 - See upcoming, watched and cancelled bookings; cancel up to 2 hours before the show
 
@@ -29,7 +31,7 @@ Needs Node 20+ and MongoDB on `localhost:27017`.
 
 ```bash
 npm run install:all
-npm run seed        # demo data: 12 films, ~650 shows over 5 weeks, ~10k bookings
+npm run seed        # demo data: 15 films, ~500 shows over 5 weeks, ~9.5k bookings
 npm run api         # API on http://localhost:5080
 npm run web         # site on http://localhost:5180
 ```
@@ -43,7 +45,7 @@ Demo accounts:
 | Admin | admin@matinee.in | admin12345 |
 | Moviegoer | riya@example.com | demo12345 |
 
-All films, people and bookings in the demo are made up.
+Film details are real; synopses are our own short summaries. Posters are linked from Wikipedia (not stored in the repo) and shown for a non-commercial student demo. Users and bookings are made up.
 
 ## Tests
 
@@ -80,4 +82,4 @@ frontend/  React + Vite: pages/, components/ (DotField, Bubbles, Poster, TicketS
 
 The interface direction follows [unslop](https://heydamir.design/unslop) by Damir Sokolovsky ([@heydamir](https://x.com/heydamir)), CC BY 4.0: a warm dark auditorium palette, one house-light amber accent, Instrument Serif headlines and seat codes in mono on a perforated ticket stub.
 
-The home page has a cursor-reactive dot field shaped like a bank of cinema seats that fill up as people book, a pinned hero, a pinned coverflow rail of posters (a thumb-throw slider on phones), a scroll-driven title marquee, a curtain that opens on a seat map, draggable genre bubbles with physics and Anime.js count-ups. Smooth scrolling is on public pages only, the admin screens stay calm, and all motion turns off under `prefers-reduced-motion`.
+The home page has a cursor-reactive dot field shaped like a bank of cinema seats that fill up as people book, a hero stack of posters you can tap, pull forward or swipe away, a pinned hero, a pinned coverflow rail of posters (a thumb-throw slider on phones), a scroll-driven title marquee, a curtain that opens on a seat map, draggable genre bubbles with physics and Anime.js count-ups. Smooth scrolling is on public pages only, the admin screens stay calm, and all motion turns off under `prefers-reduced-motion`.

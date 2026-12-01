@@ -112,7 +112,7 @@ export function SiteLayout() {
           </div>
           <p className="muted small m-0 footer-credit">
             Interface direction follows unslop by Damir Sokolovsky (
-            <a href="https://x.com/heydamir" target="_blank" rel="noreferrer">@heydamir</a>), CC BY 4.0. All films and people in the demo are made up
+            <a href="https://x.com/heydamir" target="_blank" rel="noreferrer">@heydamir</a>), CC BY 4.0. Film posters link to Wikipedia and are shown for a non-commercial student demo. Users and bookings are made up
           </p>
         </div>
       </footer>

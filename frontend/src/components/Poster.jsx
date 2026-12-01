@@ -1,6 +1,8 @@
+import { useState } from 'react';
+
 /*
-  A typeset film poster drawn from the movie's own palette and motif, so every film
-  has artwork without shipping copyrighted images. An admin can still set a real poster link.
+  A film poster: the real poster image when the film has one, otherwise (or if the image
+  fails to load) a typeset poster drawn from the film's palette and motif.
 */
 function Motif({ motif, a, ink }) {
   switch (motif) {
@@ -82,14 +84,23 @@ function Motif({ motif, a, ink }) {
 }
 
 export default function Poster({ movie, size = 'md', className = '' }) {
+  const [broken, setBroken] = useState(false);
   if (!movie) return null;
   const { bg, ink, accent } = movie.palette || { bg: '#1c1a18', ink: '#efe9de', accent: '#f0b44c' };
   const words = movie.title.split(' ');
   const long = movie.title.length > 16;
   return (
-    <div className={`poster poster-${size} ${className}`} style={{ '--poster-bg': bg, '--poster-ink': ink, '--poster-accent': accent }}>
-      {movie.posterUrl ? (
-        <img src={movie.posterUrl} alt="" loading="lazy" referrerPolicy="no-referrer" />
+    <div className={`poster poster-${size} ${movie.posterUrl && !broken ? 'has-img' : ''} ${className}`} style={{ '--poster-bg': bg, '--poster-ink': ink, '--poster-accent': accent }}>
+      {movie.posterUrl && !broken ? (
+        <img
+          src={movie.posterUrl}
+          alt={`${movie.title} poster`}
+          loading={size === 'lg' || size === 'xl' ? 'eager' : 'lazy'}
+          decoding="async"
+          draggable="false"
+          referrerPolicy="no-referrer"
+          onError={() => setBroken(true)}
+        />
       ) : (
         <>
           <div className="poster-top mono">

@@ -9,9 +9,10 @@ api.interceptors.request.use((config) => {
 api.interceptors.response.use(
   (r) => r,
   (err) => {
+    // an expired or stale session signs you out; members-only pages then send you to log in
     if (err.response?.status === 401 && localStorage.getItem('matinee_token')) {
       localStorage.removeItem('matinee_token');
-      if (!location.pathname.startsWith('/login')) location.assign(`/login?next=${encodeURIComponent(location.pathname)}`);
+      window.dispatchEvent(new Event('matinee:signed-out'));
     }
     return Promise.reject(err);
   }

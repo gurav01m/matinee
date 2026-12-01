@@ -69,7 +69,8 @@ export default function FilmDetail() {
   return (
     <div ref={root}>
       <section className="fd-hero" style={{ '--film-bg': movie.palette.bg, '--film-accent': movie.palette.accent }}>
-        <div className="fd-hero-bg" aria-hidden="true" />
+        <div className="fd-hero-bg" aria-hidden="true" style={movie.posterUrl ? { backgroundImage: `url("${movie.posterUrl}")` } : undefined} />
+        <div className="fd-hero-fade" aria-hidden="true" />
         <div className="container-app fd-inner">
           <div className="fd-copy">
             <Link to="/films" className="back-link fd-rest">
@@ -107,9 +108,17 @@ export default function FilmDetail() {
             </p>
           )}
           {movie.cast?.length > 0 && (
-            <p className="small-meta">
-              With <span className="text-2">{movie.cast.join(', ')}</span>
-            </p>
+            <div className="cast">
+              <div className="small-meta">Cast</div>
+              <ul>
+                {movie.cast.map((c) => (
+                  <li key={c}>
+                    <span className="cast-dot" aria-hidden="true">{c.split(' ').map((w) => w[0]).slice(0, 2).join('')}</span>
+                    {c}
+                  </li>
+                ))}
+              </ul>
+            </div>
           )}
         </div>
         <div className="fd-shows" id="shows">

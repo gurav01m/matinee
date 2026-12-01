@@ -8,6 +8,12 @@ export function AuthProvider({ children }) {
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
+    const out = () => setUser(null);
+    window.addEventListener('matinee:signed-out', out);
+    return () => window.removeEventListener('matinee:signed-out', out);
+  }, []);
+
+  useEffect(() => {
     if (!localStorage.getItem('matinee_token')) return setReady(true);
     api.get('/auth/me').then((r) => setUser(r.data)).catch(() => {}).finally(() => setReady(true));
   }, []);

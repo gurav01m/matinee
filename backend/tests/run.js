@@ -93,12 +93,12 @@ check('password change needs the current password', r.status === 400);
 /* ---------------------------------------------------------------- */
 group('Browsing films and showtimes');
 r = await call('GET', '/movies');
-check('lists active films', r.status === 200 && r.data.length === 12);
-check('each film has title, description, poster colours and genres', r.data.every((m) => m.title && m.description && m.palette?.bg && m.genres.length));
+check('lists active films', r.status === 200 && r.data.length === 15);
+check('each film has title, description, poster and genres', r.data.every((m) => m.title && m.description && m.posterUrl.startsWith('https://') && m.genres.length));
 r = await call('GET', '/movies?genre=Horror');
 check('genre filter', r.status === 200 && r.data.length >= 1 && r.data.every((m) => m.genres.includes('Horror')));
-r = await call('GET', '/movies?q=orbit');
-check('title search', r.status === 200 && r.data.length === 1 && r.data[0].title === 'Orbit 9');
+r = await call('GET', '/movies?q=dune');
+check('title search', r.status === 200 && r.data.length === 1 && r.data[0].title === 'Dune: Part Two');
 r = await call('GET', '/days');
 check('days with shows', r.status === 200 && r.data.days.length >= 5);
 const day = r.data.days[1].day;
@@ -117,7 +117,7 @@ check('seat map with taken seats', r.status === 200 && Array.isArray(r.data.take
 group('Reservations and overbooking');
 // a fresh show far in the future on the studio screen, so seats are known to be free
 const studio = await Screen.findOne({ name: 'Studio' });
-const movie = await Movie.findOne({ title: 'Dabba' });
+const movie = await Movie.findOne({ title: 'Laapataa Ladies' });
 const startsAt = new Date(Date.now() + 40 * 86_400_000);
 startsAt.setUTCHours(4, 30, 0, 0);
 r = await call('POST', '/admin/showtimes', { token: adminToken, body: { movieId: movie._id.toString(), screenId: studio._id.toString(), startsAt: startsAt.toISOString(), format: '2D', prices: { standard: 200, premium: 300, recliner: 550 } } });

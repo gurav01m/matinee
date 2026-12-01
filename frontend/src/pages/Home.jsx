@@ -6,6 +6,7 @@ import { ICON, Fill, useTitle } from '../components/ui.jsx';
 import DotField from '../components/DotField.jsx';
 import Bubbles from '../components/Bubbles.jsx';
 import Poster from '../components/Poster.jsx';
+import PosterStack from '../components/PosterStack.jsx';
 import { CountUp } from '../motion.jsx';
 import { gsap, ScrollTrigger, Draggable, useGSAP, useRefreshOn } from '../scroll.js';
 import { useAuth } from '../auth.jsx';
@@ -69,7 +70,7 @@ export default function Home() {
   useRefreshOn([movies.length, next.length]);
 
   const showing = movies.filter((m) => m.shows > 0);
-  const fan = showing.slice(0, 4);
+  const fan = useMemo(() => showing.slice(0, 7), [showing.map((m) => m._id).join()]);
   const weekShows = days.reduce((n, d) => n + d.shows, 0);
   const cheapest = Math.min(...showing.map((m) => m.from || Infinity));
 
@@ -107,7 +108,7 @@ export default function Home() {
           .fromTo('.hero-word', { yPercent: 0, y: 0, rotate: 0, opacity: 1 }, { yPercent: (i) => -120 - (i % 3) * 50, opacity: 0, stagger: 0.025, immediateRender: false, overwrite: false }, 0)
           .fromTo('.hero-rest', { y: 0, opacity: 1 }, { y: -70, opacity: 0, stagger: 0.03, immediateRender: false, overwrite: false }, 0)
           .to('.hero-field', { scale: 1.35, yPercent: 8, opacity: 0.25, ease: 'none' }, 0)
-          .fromTo('.fan', { yPercent: 0, rotate: 0, scale: 1, opacity: 1 }, { yPercent: -30, rotate: 8, scale: 0.9, opacity: 0, immediateRender: false }, 0)
+          .fromTo('.hero-stack', { yPercent: 0, rotate: 0, scale: 1, opacity: 1 }, { yPercent: -30, rotate: 8, scale: 0.9, opacity: 0, immediateRender: false }, 0)
           .to('.house-lights', { opacity: 1, ease: 'none' }, 0);
 
         // figures slide in from both sides and start counting
@@ -210,33 +211,9 @@ export default function Home() {
 
       mm.add('(prefers-reduced-motion: no-preference)', () => {
         if (document.hidden) return;
-        // poster fan in the hero: the front poster slides off and goes to the back every few seconds
-        const fanCards = gsap.utils.toArray('.fan-card', root.current);
-        const place = (order, animate) =>
-          order.forEach((el, i) => {
-            const v = { x: i * 26, y: i * -14, rotate: -4 + i * 6, scale: 1 - i * 0.06, zIndex: 10 - i, autoAlpha: i > 2 ? 0 : 1 };
-            animate ? gsap.to(el, { ...v, duration: 0.9, ease: 'expo.out' }) : gsap.set(el, v);
-          });
-        let order = [...fanCards];
-        place(order, false);
-        gsap.fromTo(fanCards, { yPercent: 40, autoAlpha: 0 }, { yPercent: 0, autoAlpha: (i) => (i > 2 ? 0 : 1), duration: 1.3, stagger: 0.12, ease: 'expo.out', delay: 0.35 });
-        const id = setInterval(() => {
-          if (document.hidden) return;
-          const front = order[0];
-          gsap.to(front, {
-            x: -260, rotate: -22, autoAlpha: 0, duration: 0.55, ease: 'power2.in',
-            onComplete: () => {
-              order = [...order.slice(1), front];
-              gsap.set(front, { zIndex: 0 });
-              place(order, true);
-            },
-          });
-        }, 3600);
-
         const rows = gsap.utils.toArray('.next-row', root.current);
         gsap.set(rows, { y: 40, opacity: 0 });
         ScrollTrigger.batch(rows, { start: 'top 92%', onEnter: (b) => gsap.to(b, { y: 0, opacity: 1, stagger: 0.07, duration: 0.8, ease: 'expo.out', overwrite: true }) });
-        return () => clearInterval(id);
       });
       ScrollTrigger.sort();
       ScrollTrigger.refresh();
@@ -264,8 +241,8 @@ export default function Home() {
               ))}
             </h1>
             <p className="lede hero-rest">
-              {showing.length || 'A dozen'} films on three screens this week. Pick a show, choose your seats on the real seat map and walk in with the
-              ticket on your phone
+              Bollywood, Tollywood and Hollywood, {showing.length || 15} films on three screens this week. Pick a show, choose your seats on the
+              real seat map and walk in with the ticket on your phone
             </p>
             <div className="hero-actions hero-rest">
               <Link to="/showtimes" className="btn btn-accent btn-lg">See showtimes</Link>
@@ -274,13 +251,7 @@ export default function Home() {
               </Link>
             </div>
           </div>
-          <div className="fan" aria-hidden="true">
-            {fan.map((m) => (
-              <Link key={m._id} to={`/films/${m._id}`} className="fan-card" tabIndex={-1}>
-                <Poster movie={m} size="lg" />
-              </Link>
-            ))}
-          </div>
+          <div className="hero-stack">{fan.length > 0 && <PosterStack movies={fan} />}</div>
         </div>
         <div className="scroll-hint hero-rest" aria-hidden="true">Scroll</div>
       </section>
@@ -388,7 +359,7 @@ export default function Home() {
             <div className="demo-stub" aria-hidden="true">
               <div>
                 <div className="small-meta">Screen 2 · Sat, 20:15</div>
-                <div className="serif demo-stub-title">{showing[0]?.title || 'The Last Local'}</div>
+                <div className="serif demo-stub-title">{showing[0]?.title || 'Jawan'}</div>
               </div>
               <div className="demo-stub-seats mono">E7 E8 E9</div>
             </div>
@@ -425,6 +396,7 @@ export default function Home() {
             {next.map((s) => (
               <Link key={s._id} to={`/book/${s._id}`} className="next-row">
                 <span className="next-time mono">{time(s.startsAt)}</span>
+                <Poster movie={s.movie} size="xs" />
                 <span className="next-title">
                   {s.movie.title}
                   <span className="small-meta d-block">
