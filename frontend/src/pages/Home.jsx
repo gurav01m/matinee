@@ -84,12 +84,18 @@ export default function Home() {
         if (!quiet) {
           gsap.fromTo('.hero-word', { yPercent: 115, y: 0, rotate: 5 }, { yPercent: 0, y: 0, rotate: 0, duration: 1.2, stagger: 0.07, ease: 'expo.out', delay: 0.1 });
           gsap.fromTo('.hero-rest', { y: 28, opacity: 0 }, { y: 0, opacity: 1, duration: 1, stagger: 0.1, delay: 0.5, ease: 'expo.out' });
+          // safety net: whatever happens to the intro, the headline and buttons end up in place
+          gsap.delayedCall(2.4, () => {
+            gsap.utils.toArray('.hero-word').forEach((el) => !gsap.isTweening(el) && gsap.set(el, { yPercent: 0, y: 0, rotate: 0 }));
+            gsap.utils.toArray('.hero-rest').forEach((el) => !gsap.isTweening(el) && gsap.set(el, { y: 0, opacity: 1 }));
+          });
         }
         const hero = gsap.timeline({ scrollTrigger: { trigger: '.hero', start: 'top top', end: desktop ? '+=65%' : 'bottom top', scrub: 0.6, pin: desktop } });
         hero
-          // explicit start values, so this never captures the words halfway through their entrance
-          .fromTo('.hero-word', { yPercent: 0, y: 0, rotate: 0, opacity: 1 }, { yPercent: (i) => -120 - (i % 3) * 50, opacity: 0, stagger: 0.025, immediateRender: false, overwrite: false }, 0)
-          .fromTo('.hero-rest', { y: 0, opacity: 1 }, { y: -70, opacity: 0, stagger: 0.03, immediateRender: false, overwrite: false }, 0)
+          // the exit moves the whole text block, never the words the intro is still animating,
+          // so a refresh mid-intro cannot freeze half the headline
+          .fromTo('.hero-copy', { yPercent: 0, opacity: 1 }, { yPercent: -18, opacity: 0, immediateRender: false }, 0)
+          .fromTo('.scroll-hint', { opacity: 1 }, { opacity: 0, immediateRender: false }, 0)
           .to('.hero-field', { scale: 1.35, yPercent: 8, opacity: 0.25, ease: 'none' }, 0)
           .fromTo('.hero-stack', { yPercent: 0, rotate: 0, scale: 1, opacity: 1 }, { yPercent: -30, rotate: 8, scale: 0.9, opacity: 0, immediateRender: false }, 0)
           .to('.house-lights', { opacity: 1, ease: 'none' }, 0);
@@ -192,7 +198,7 @@ export default function Home() {
           </div>
           <div className="hero-stack">{fan.length > 0 && <PosterStack movies={fan} />}</div>
         </div>
-        <div className="scroll-hint hero-rest" aria-hidden="true">Scroll</div>
+        <div className="scroll-hint" aria-hidden="true">Scroll</div>
       </section>
       </div>
 
