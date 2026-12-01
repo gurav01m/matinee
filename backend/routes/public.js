@@ -32,10 +32,13 @@ r.get('/movies', async (req, res) => {
   const stats = await Showtime.aggregate([
     { $match: showFilter },
     { $sort: { startsAt: 1 } },
-    { $group: { _id: '$movie', next: { $first: '$startsAt' }, shows: { $sum: 1 }, from: { $min: '$prices.standard' } } },
+    { $group: { _id: '$movie', next: { $first: '$startsAt' }, nextId: { $first: '$_id' }, shows: { $sum: 1 }, from: { $min: '$prices.standard' } } },
   ]);
   const byId = new Map(stats.map((s) => [s._id.toString(), s]));
-  let out = movies.map((m) => ({ ...m, next: byId.get(m._id.toString())?.next || null, shows: byId.get(m._id.toString())?.shows || 0, from: byId.get(m._id.toString())?.from || null }));
+  let out = movies.map((m) => {
+    const st = byId.get(m._id.toString());
+    return { ...m, next: st?.next || null, nextId: st?.nextId || null, shows: st?.shows || 0, from: st?.from || null };
+  });
   if (date) out = out.filter((m) => m.shows > 0);
   res.json(out);
 });

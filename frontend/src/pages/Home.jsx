@@ -7,8 +7,9 @@ import DotField from '../components/DotField.jsx';
 import Bubbles from '../components/Bubbles.jsx';
 import Poster from '../components/Poster.jsx';
 import PosterStack from '../components/PosterStack.jsx';
+import FilmRail from '../components/FilmRail.jsx';
 import { CountUp } from '../motion.jsx';
-import { gsap, ScrollTrigger, Draggable, useGSAP, useRefreshOn } from '../scroll.js';
+import { gsap, ScrollTrigger, useGSAP, useRefreshOn } from '../scroll.js';
 import { useAuth } from '../auth.jsx';
 import { time, dayLabel, runtime, inr } from '../format.js';
 
@@ -22,24 +23,6 @@ const STEPS = [
 const DEMO_ROWS = ['A', 'B', 'C', 'D', 'E', 'F', 'G'];
 const DEMO_TAKEN = new Set(['A3', 'A4', 'B7', 'B8', 'B9', 'C2', 'D10', 'D11', 'E5', 'F1', 'F2', 'G6', 'G7', 'G8', 'C11']);
 const DEMO_PICK = ['E7', 'E8', 'E9'];
-
-// Coverflow: cards turn away from the viewer as they leave the middle of the screen
-function coverflow(cards, frame) {
-  const fr = frame.getBoundingClientRect();
-  const mid = fr.left + fr.width / 2;
-  for (const c of cards) {
-    const r = c.getBoundingClientRect();
-    const d = gsap.utils.clamp(-1.6, 1.6, (r.left + r.width / 2 - mid) / (fr.width / 2));
-    const a = Math.abs(d);
-    gsap.set(c.firstElementChild, {
-      rotateY: -d * 32,
-      scale: 1 - Math.min(a, 1) * 0.16,
-      z: -a * 140,
-      opacity: 1 - Math.min(a, 1.4) * 0.38,
-      transformPerspective: 1100,
-    });
-  }
-}
 
 export default function Home() {
   useTitle();
@@ -69,7 +52,7 @@ export default function Home() {
   }, []);
   useRefreshOn([movies.length, next.length]);
 
-  const showing = movies.filter((m) => m.shows > 0);
+  const showing = useMemo(() => movies.filter((m) => m.shows > 0), [movies]);
   const fan = useMemo(() => showing.slice(0, 7), [showing.map((m) => m._id).join()]);
   const weekShows = days.reduce((n, d) => n + d.shows, 0);
   const cheapest = Math.min(...showing.map((m) => m.from || Infinity));
@@ -165,50 +148,6 @@ export default function Home() {
     () => {
       if (!showing.length) return;
       const mm = gsap.matchMedia();
-      const frame = root.current.querySelector('.rail-frame');
-      const track = root.current.querySelector('.rail-track');
-      if (!frame || !track) return;
-      const cards = gsap.utils.toArray('.rail-card', root.current);
-
-      mm.add('(prefers-reduced-motion: no-preference) and (min-width: 992px)', () => {
-        // pinned rail: vertical scroll drives the films sideways past a coverflow
-        const distance = () => track.scrollWidth - frame.clientWidth;
-        gsap.to(track, {
-          x: () => -distance(),
-          ease: 'none',
-          scrollTrigger: {
-            trigger: '.rail-pin',
-            start: 'top top',
-            end: () => `+=${distance() + 300}`,
-            scrub: 0.8,
-            pin: true,
-            invalidateOnRefresh: true,
-            onUpdate: () => coverflow(cards, frame),
-            onRefresh: () => coverflow(cards, frame),
-          },
-        });
-        coverflow(cards, frame);
-      });
-
-      mm.add('(prefers-reduced-motion: no-preference) and (max-width: 991.98px)', () => {
-        // on phones and tablets the rail is a slider you throw with your thumb
-        const d = Draggable.create(track, {
-          type: 'x',
-          inertia: true,
-          edgeResistance: 0.85,
-          bounds: { minX: Math.min(0, frame.clientWidth - track.scrollWidth), maxX: 0 },
-          snap: (x) => {
-            const step = cards[1] ? cards[1].offsetLeft - cards[0].offsetLeft : 1;
-            return gsap.utils.clamp(frame.clientWidth - track.scrollWidth, 0, Math.round(x / step) * step);
-          },
-          onDrag: () => coverflow(cards, frame),
-          onThrowUpdate: () => coverflow(cards, frame),
-          allowNativeTouchScrolling: true,
-        })[0];
-        coverflow(cards, frame);
-        return () => d.kill();
-      });
-
       mm.add('(prefers-reduced-motion: no-preference)', () => {
         if (document.hidden) return;
         const rows = gsap.utils.toArray('.next-row', root.current);
@@ -284,29 +223,15 @@ export default function Home() {
       {showing.length > 0 && (
         <section className="rail-pin">
           <div className="container-app rail-head reveal-head">
-            <h2 className="display-sm">Now showing</h2>
+            <div>
+              <h2 className="display-sm">Now showing</h2>
+              <p className="text-2 m-0 mt-2">Drag, swipe or use the arrows. Click a poster to bring it to the front</p>
+            </div>
             <Link to="/films" className="link-arrow">
               All {showing.length} films <ArrowRight {...ICON} />
             </Link>
           </div>
-          <div className="rail-frame">
-            <div className="rail-track">
-              {showing.map((m) => (
-                <div className="rail-card" key={m._id}>
-                  <Link to={`/films/${m._id}`} className="rail-link" draggable="false">
-                    <Poster movie={m} size="lg" />
-                    <div className="rail-meta">
-                      <div className="rail-title">{m.title}</div>
-                      <div className="small-meta">
-                        {m.genres.join(', ')} · {runtime(m.durationMin)}
-                      </div>
-                      {m.next && <div className="small-meta mono">Next {dayLabel(m.next)}, {time(m.next)}</div>}
-                    </div>
-                  </Link>
-                </div>
-              ))}
-            </div>
-          </div>
+          <FilmRail movies={showing} />
         </section>
       )}
       </div>
