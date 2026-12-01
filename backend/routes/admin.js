@@ -121,7 +121,9 @@ function movieInput(b, partial) {
     out.releaseDate = new Date(b.releaseDate);
   }
   if (b.posterUrl !== undefined) {
-    if (!isStr(b.posterUrl) || b.posterUrl.length > 400 || (b.posterUrl && !/^https:\/\/[^\s"'<>]+$/i.test(b.posterUrl))) return 'Poster should be an https image link';
+    // a plain https link: a host, then only URL-safe characters. No quotes, brackets, backslashes or
+    // spaces, so it cannot break out of the CSS url("...") the film page puts it in
+    if (!isStr(b.posterUrl) || b.posterUrl.length > 400 || (b.posterUrl && !/^https:\/\/[a-z0-9.-]+\.[a-z]{2,}(:\d{2,5})?\/[A-Za-z0-9\-._~%/+&=?#:@,!]*$/i.test(b.posterUrl))) return 'Poster should be an https image link';
     out.posterUrl = b.posterUrl;
   }
   if (b.palette !== undefined) {
@@ -227,6 +229,20 @@ function priceInput(p) {
   return out;
 }
 
+/*
+  The overlap check and the insert must not interleave, or two admins clicking at once both pass
+  the check. Each screen gets its own queue, so schedule changes to one screen happen one at a time.
+  (One API process. With several, swap this for a lock document in MongoDB.)
+*/
+const queues = new Map();
+function onScreen(screenId, work) {
+  const key = String(screenId);
+  const run = (queues.get(key) || Promise.resolve()).then(work, work);
+  queues.set(key, run.catch(() => {}));
+  run.finally(() => queues.get(key) === run && queues.delete(key));
+  return run;
+}
+
 // Two shows overlap on a screen if one starts before the other ends plus turnover time
 async function clash(screenId, startsAt, endsAt, ignoreId) {
   const pad = TURNOVER_MIN * 60_000;
@@ -253,13 +269,16 @@ r.post('/showtimes', async (req, res) => {
   if (start < new Date()) return bad(res, 'A show cannot start in the past');
   if (start > new Date(Date.now() + 90 * 86_400_000)) return bad(res, 'Shows can be scheduled up to 90 days ahead');
   const end = new Date(start.getTime() + movie.durationMin * 60_000);
-  const hit = await clash(screen._id, start, end);
-  if (hit) {
-    const t = hit.startsAt.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'Asia/Kolkata' });
-    return bad(res, `${screen.name} is busy: ${hit.movie?.title || 'another show'} at ${t}. Leave ${TURNOVER_MIN} minutes between shows`, 409);
+  const result = await onScreen(screen._id, async () => {
+    const hit = await clash(screen._id, start, end);
+    if (hit) return { hit };
+    return { show: await Showtime.create({ movie: movie._id, screen: screen._id, startsAt: start, endsAt: end, format, prices: p }) };
+  });
+  if (result.hit) {
+    const t = result.hit.startsAt.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'Asia/Kolkata' });
+    return bad(res, `${screen.name} is busy: ${result.hit.movie?.title || 'another show'} at ${t}. Leave ${TURNOVER_MIN} minutes between shows`, 409);
   }
-  const show = await Showtime.create({ movie: movie._id, screen: screen._id, startsAt: start, endsAt: end, format, prices: p });
-  res.status(201).json(show);
+  res.status(201).json(result.show);
 });
 
 r.put('/showtimes/:id', async (req, res) => {
@@ -274,7 +293,12 @@ r.put('/showtimes/:id', async (req, res) => {
     const start = new Date(startsAt);
     if (start < new Date()) return bad(res, 'A show cannot start in the past');
     const end = new Date(start.getTime() + show.movie.durationMin * 60_000);
-    if (await clash(show.screen, start, end, show._id)) return bad(res, 'That time overlaps another show on this screen', 409);
+    const moved = await onScreen(show.screen, async () => {
+      if (await clash(show.screen, start, end, show._id)) return false;
+      await Showtime.updateOne({ _id: show._id }, { startsAt: start, endsAt: end });
+      return true;
+    });
+    if (!moved) return bad(res, 'That time overlaps another show on this screen', 409);
     show.startsAt = start;
     show.endsAt = end;
   }

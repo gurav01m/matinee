@@ -24,7 +24,9 @@ export default function Profile() {
   const change = async (e) => {
     e.preventDefault();
     try {
-      await api.put('/auth/password', pw);
+      const { data } = await api.put('/auth/password', pw);
+      // the change signs out every other device; this one keeps going with a fresh token
+      if (data.token) localStorage.setItem('matinee_token', data.token);
       setPw({ current: '', next: '' });
       setPwMsg(['ok', 'Password changed']);
     } catch (err) {

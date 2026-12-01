@@ -59,11 +59,11 @@ export async function cancel(resv, { now = new Date(), force = false } = {}) {
   if (!force && show && show.startsAt.getTime() - CANCEL_CUTOFF_MS < now.getTime()) {
     throw new BookingError('Only upcoming reservations can be cancelled, up to 2 hours before the show');
   }
-  resv.status = 'cancelled';
-  resv.cancelledAt = now;
-  await resv.save();
+  // one atomic switch from confirmed to cancelled: if two cancels race, only one wins
+  const done = await Reservation.findOneAndUpdate({ _id: resv._id, status: 'confirmed' }, { status: 'cancelled', cancelledAt: now }, { returnDocument: 'after' });
+  if (!done) throw new BookingError('This reservation is already cancelled');
   await SeatHold.deleteMany({ reservation: resv._id });
-  return resv;
+  return done;
 }
 
 export async function takenSeats(showtimeId) {

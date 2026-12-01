@@ -50,15 +50,17 @@ Film details are real; synopses are our own short summaries. Posters are linked 
 ## Tests
 
 ```bash
-npm test
+npm test                                  # 10 tracks, 377 checks
+npm --prefix backend run test:security    # only the 9 attack tracks
 ```
 
-98 checks against a separate `matinee_test` database: sign up and roles, browsing by date, booking, seat clashes and a 10-way race for one seat, cancellation rules, film and showtime management, scheduling overlaps, reports, role changes, and security (forged and `alg:none` tokens, NoSQL operator injection in bodies and queries, type and length checks, body size limit, CSP and other headers, rate limits).
+Runs against a separate `matinee_test` database, in tracks: functional, auth and JWT attacks, access control and IDOR, injection, fuzzing (about 2,000 hostile requests), business logic and race conditions (a 40-person overbooking storm), rate limits with the real production limits, headers and CORS, information leaks, and a static track with `npm audit`. What the first run found and how it was fixed is in [SECURITY.md](SECURITY.md).
 
 ## Security
 
 - Helmet with a strict Content-Security-Policy (no inline scripts, no framing), `nosniff`, referrer policy, no `X-Powered-By`
-- Rate limits on login (10 failed tries per 15 minutes), sign-up, bookings (30 a minute) and the whole API
+- Rate limits on login (10 failed tries per 15 minutes), sign-up, bookings (30 a minute) and the whole API. Forwarded IP headers are trusted only behind a real proxy (`TRUST_PROXY`)
+- A password change signs out every other device; cancels and scheduling are race-safe
 - Request bodies and queries containing `$` or `.` keys are rejected; every field is type and length checked
 - Passwords hashed with bcrypt and never returned; the role is loaded from the database on each request, so a demotion applies at once
 - In production the server refuses to start without `MONGO_URI`, `JWT_SECRET` and a non-default `ADMIN_PASSWORD`

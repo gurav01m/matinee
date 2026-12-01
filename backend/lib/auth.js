@@ -3,7 +3,7 @@ import { User } from '../models.js';
 
 const SECRET = () => process.env.JWT_SECRET || 'matinee-dev-secret-change-me';
 
-export const sign = (user) => jwt.sign({ id: user._id.toString(), role: user.role }, SECRET(), { expiresIn: '7d' });
+export const sign = (user) => jwt.sign({ id: user._id.toString(), v: user.tokenVersion || 0 }, SECRET(), { expiresIn: '7d', algorithm: 'HS256' });
 
 // Reads the bearer token and loads the user fresh, so a promotion or deletion takes effect at once
 export async function auth(req, res, next) {
@@ -12,8 +12,10 @@ export async function auth(req, res, next) {
   if (!token) return res.status(401).json({ message: 'Please log in' });
   try {
     const payload = jwt.verify(token, SECRET(), { algorithms: ['HS256'] });
-    const user = await User.findById(payload.id);
-    if (!user) return res.status(401).json({ message: 'Please log in again' });
+    // the id must be a plain ObjectId string, never an object like {"$ne": null}
+    if (!isId(payload.id)) throw new Error('bad token');
+    const user = await User.findById(payload.id).select('+tokenVersion');
+    if (!user || (payload.v || 0) !== (user.tokenVersion || 0)) return res.status(401).json({ message: 'Please log in again' });
     req.user = user;
     next();
   } catch {

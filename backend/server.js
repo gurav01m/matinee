@@ -13,68 +13,92 @@ import adminRoutes from './routes/admin.js';
 import { ensureAdmin, seedDemo } from './seed.js';
 import { connect } from './lib/db.js';
 
-export const app = express();
-app.set('trust proxy', 1);
-app.disable('x-powered-by');
+// Production limits. Tests pass relaxed ones, except the rate-limit track which uses these.
+export const LIMITS = { login: 10, register: 10, booking: 30, api: 300 };
 
-// Security headers: CSP, clickjacking, nosniff, referrer policy and friends
-app.use(
-  helmet({
-    contentSecurityPolicy: {
-      directives: {
-        defaultSrc: ["'self'"],
-        scriptSrc: ["'self'"],
-        styleSrc: ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'],
-        fontSrc: ["'self'", 'https://fonts.gstatic.com'],
-        // posters can be https image links set by an admin
-        imgSrc: ["'self'", 'data:', 'https:'],
-        connectSrc: ["'self'"],
-        objectSrc: ["'none'"],
-        frameAncestors: ["'none'"],
-        baseUri: ["'self'"],
-        formAction: ["'self'"],
-        upgradeInsecureRequests: process.env.NODE_ENV === 'production' ? [] : null,
+export function createApp({ limits = LIMITS } = {}) {
+  const app = express();
+  // Only trust X-Forwarded-For when a real proxy (like Render's) sits in front. Otherwise anyone
+  // could send a fake one and get a fresh rate-limit allowance per request.
+  const proxies = process.env.TRUST_PROXY ?? (process.env.NODE_ENV === 'production' ? '1' : '0');
+  app.set('trust proxy', Number(proxies) || false);
+  app.disable('x-powered-by');
+
+  // Security headers: CSP, clickjacking, nosniff, referrer policy and friends
+  app.use(
+    helmet({
+      contentSecurityPolicy: {
+        directives: {
+          defaultSrc: ["'self'"],
+          scriptSrc: ["'self'"],
+          styleSrc: ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'],
+          fontSrc: ["'self'", 'https://fonts.gstatic.com'],
+          // posters can be https image links set by an admin
+          imgSrc: ["'self'", 'data:', 'https:'],
+          connectSrc: ["'self'"],
+          objectSrc: ["'none'"],
+          frameAncestors: ["'none'"],
+          baseUri: ["'self'"],
+          formAction: ["'self'"],
+          upgradeInsecureRequests: process.env.NODE_ENV === 'production' ? [] : null,
+        },
       },
-    },
-    crossOriginEmbedderPolicy: false,
-  })
-);
-const corsOrigin = process.env.CLIENT_URL || (process.env.NODE_ENV === 'production' ? false : 'http://localhost:5180');
-app.use(cors({ origin: corsOrigin }));
-app.use(express.json({ limit: '50kb' }));
+      crossOriginEmbedderPolicy: false,
+    })
+  );
+  const corsOrigin = process.env.CLIENT_URL || (process.env.NODE_ENV === 'production' ? false : 'http://localhost:5180');
+  app.use(cors({ origin: corsOrigin }));
+  app.use(express.json({ limit: '50kb' }));
 
-// Reject request bodies and queries that try to smuggle MongoDB operators ({"$ne": ...})
-const hasOperator = (v) =>
-  v && typeof v === 'object' && Object.entries(v).some(([k, x]) => k.startsWith('$') || k.includes('.') || hasOperator(x));
-app.use((req, res, next) => (hasOperator(req.body) || hasOperator(req.query) ? res.status(400).json({ message: 'Invalid request' }) : next()));
-// Query values must be plain strings, never arrays or objects (?genre[]=a, ?q[$gt]=)
-// and keys are plain words, so ?genre[$ne]=x never reaches a route
-app.use((req, res, next) =>
-  Object.entries(req.query).every(([k, v]) => /^[a-z]{1,20}$/i.test(k) && typeof v === 'string' && v.length <= 100)
-    ? next()
-    : res.status(400).json({ message: 'Invalid request' })
-);
+  // Reject bodies that smuggle MongoDB operators ({"$ne": ...}), prototype keys (__proto__)
+  // or nest deeper than any real form needs. Walked with a stack, so deep nesting cannot overflow it.
+  const FORBIDDEN = new Set(['__proto__', 'constructor', 'prototype']);
+  const unsafe = (root) => {
+    const stack = [[root, 0]];
+    while (stack.length) {
+      const [v, depth] = stack.pop();
+      if (!v || typeof v !== 'object') continue;
+      if (depth > 8) return true;
+      for (const [k, x] of Object.entries(v)) {
+        if (k.startsWith('$') || k.includes('.') || FORBIDDEN.has(k)) return true;
+        stack.push([x, depth + 1]);
+      }
+    }
+    return false;
+  };
+  app.use((req, res, next) => (unsafe(req.body) || unsafe(req.query) ? res.status(400).json({ message: 'Invalid request' }) : next()));
+  // Query values must be plain strings, never arrays or objects (?genre[]=a, ?q[$gt]=)
+  // and keys are plain words, so ?genre[$ne]=x never reaches a route
+  app.use((req, res, next) =>
+    Object.entries(req.query).every(([k, v]) => /^[a-z]{1,20}$/i.test(k) && typeof v === 'string' && v.length <= 100 && !/[\u0000-\u001f\u007f]/.test(v))
+      ? next()
+      : res.status(400).json({ message: 'Invalid request' })
+  );
 
-const limiter = (windowMin, max, message, extra = {}) =>
-  rateLimit({ windowMs: windowMin * 60_000, limit: max, standardHeaders: 'draft-8', legacyHeaders: false, message: { message }, ...extra });
-const testing = process.env.NODE_ENV === 'test';
-app.use('/api/auth/login', limiter(15, testing ? 1000 : 10, 'Too many failed logins. Try again in 15 minutes', { skipSuccessfulRequests: true }));
-app.use('/api/auth/register', limiter(60, testing ? 1000 : 10, 'Too many sign-ups from this network. Try again later'));
-app.use('/api/reservations', limiter(1, 30, 'Too many booking attempts. Wait a minute', { skip: (req) => req.method === 'GET' }));
-app.use('/api', limiter(1, testing ? 5000 : 300, 'Too many requests. Slow down a little'));
+  const limiter = (windowMin, max, message, extra = {}) =>
+    rateLimit({ windowMs: windowMin * 60_000, limit: max, standardHeaders: 'draft-8', legacyHeaders: false, message: { message }, ...extra });
+  app.use('/api/auth/login', limiter(15, limits.login, 'Too many failed logins. Try again in 15 minutes', { skipSuccessfulRequests: true }));
+  app.use('/api/auth/register', limiter(60, limits.register, 'Too many sign-ups from this network. Try again later'));
+  app.use('/api/reservations', limiter(1, limits.booking, 'Too many booking attempts. Wait a minute', { skip: (req) => req.method === 'GET' }));
+  app.use('/api', limiter(1, limits.api, 'Too many requests. Slow down a little'));
 
-app.get('/api/health', (req, res) => res.json({ ok: true }));
-app.use('/api/auth', authRoutes);
-app.use('/api', publicRoutes);
-app.use('/api/reservations', reservationRoutes);
-app.use('/api/admin', adminRoutes);
-app.use('/api', (req, res) => res.status(404).json({ message: 'Not found' }));
+  // API answers carry personal data (tickets, profiles), so browsers and proxies must not keep them
+  app.use('/api', (req, res, next) => {
+    res.set('Cache-Control', 'no-store');
+    next();
+  });
+  app.get('/api/health', (req, res) => res.json({ ok: true }));
+  app.use('/api/auth', authRoutes);
+  app.use('/api', publicRoutes);
+  app.use('/api/reservations', reservationRoutes);
+  app.use('/api/admin', adminRoutes);
+  app.use('/api', (req, res) => res.status(404).json({ message: 'Not found' }));
 
-// In production the same server hands out the built React app
-const dist = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../frontend/dist');
-if (fs.existsSync(dist)) {
-  app.use(express.static(dist, { maxAge: '1h', index: false }));
-  app.get('/{*page}', (req, res) => res.sendFile(path.join(dist, 'index.html')));
+  // In production the same server hands out the built React app
+  const dist = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../frontend/dist');
+  if (fs.existsSync(dist)) {
+    app.use(express.static(dist, { maxAge: '1h', index: false }));
+    app.get('/{*page}', (req, res) => res.sendFile(path.join(dist, 'index.html')));
 }
 app.use((req, res) => res.status(404).json({ message: 'Not found' }));
 // Express 5 forwards rejected promises here
@@ -86,6 +110,8 @@ app.use((err, req, res, next) => {
   console.error(err);
   res.status(500).json({ message: 'Something went wrong on the server' });
 });
+return app;
+}
 
 async function start() {
   if (process.env.NODE_ENV === 'production') {
@@ -95,7 +121,7 @@ async function start() {
   await connect();
   await ensureAdmin();
   const port = process.env.PORT || 5080;
-  app.listen(port, () => console.log(`API running on http://localhost:${port}`));
+  createApp().listen(port, () => console.log(`API running on http://localhost:${port}`));
   if (process.env.SEED_DEMO === '1') await seedDemo();
 }
 

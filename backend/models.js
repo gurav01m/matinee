@@ -17,6 +17,8 @@ const userSchema = new Schema(
     phone: { type: String, trim: true, maxlength: 15, default: '' },
     password: { type: String, required: true, select: false },
     role: { type: String, enum: ROLES, default: 'user' },
+    // bumped on every password change, which signs out every older token
+    tokenVersion: { type: Number, default: 0, select: false },
   },
   { timestamps: true }
 );
