@@ -4,6 +4,8 @@ A movie reservation system for a three-screen cinema. Moviegoers browse films by
 
 Built with MongoDB, Express, React and Node, with GSAP for motion.
 
+**Live:** https://matinee-70in.onrender.com (free hosting, so the first visit after a quiet spell takes about a minute to wake up). Demo moviegoer: `riya@example.com` / `demo12345`
+
 ## Features
 
 **Moviegoers**
